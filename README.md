@@ -1,59 +1,85 @@
-# Unitree Go2 EDU Autonomous Navigation, Dynamic Avoidance & Continuous Motion System
+# Unitree Go2 EDU 自主建图与导航系统
 
-A modular ROS 2 Humble simulation, SLAM, navigation, dynamic obstacle avoidance, continuous motion control, safety arbitration, and automated benchmarking workspace for the **Unitree Go2 EDU** 12-DOF quadruped robot running in **Gazebo Classic 11 + CHAMP** under WSL2 (`Ubuntu-22.04`).
+面向 **Unitree Go2 EDU** 12 自由度四足机器人的模块化 ROS 2 Humble 工作空间，覆盖 Gazebo 仿真、SLAM 建图、Nav2 导航、动态障碍物规避、连续运动控制、安全仲裁与自动化基准测试。机器人模型与步态由 **CHAMP** 驱动，仿真环境为 **Gazebo Classic 11**，整体运行于 WSL2（`Ubuntu-22.04`）。
 
-> **Safety Default & Hardware Unlock**: `backend:=simulation` is the default (`allow_hardware_tx:=false`). Real-robot deployment (`start_real_mapping.sh`, `start_real_navigation.sh`) explicitly sets `backend:=hardware allow_hardware_tx:=true` with conservative speed bounds (`vx<=0.30 m/s`), `0.50 s` `StopMove` watchdog, and `/lowcmd` blocked.
+> **安全默认与实机解锁**：系统默认使用 `backend:=simulation`（`allow_hardware_tx:=false`），不会向实机下发任何指令。实机部署脚本（`start_real_mapping.sh`、`start_real_navigation.sh`）必须显式指定 `backend:=hardware allow_hardware_tx:=true`，并采用保守速度限幅（`vx<=0.30 m/s`）、`0.50 s` 的 `StopMove` 看门狗，同时永久禁止底层 `/lowcmd` 通道。
 
 ---
 
-## Workspace Overview
+## 一、仓库概览
 
-| Package | Role | Key Nodes / Entry Points |
+| 功能包 | 作用 | 关键节点 / 入口 |
 | :--- | :--- | :--- |
-| `go2edu_description` | Self-contained 12-DOF Go2 EDU xacro/URDF, meshes, `ros2_control` (200 Hz effort), L1 LiDAR, IMU, p3d ground truth | `go2_edu.urdf.xacro`, `display.launch.py` |
-| `go2edu_gazebo` | 5 deterministic Gazebo Classic worlds (`world_01`–`world_05`), dynamic obstacle script manager, world collision bounds | `gazebo.launch.py`, `dynamic_obstacle_manager.py` |
-| `go2edu_sim_control` | CHAMP quadruped gait/joints/links config & 50 Hz C++ S-curve motion adapter | `champ_controller.launch.py`, `go2edu_motion_adapter_node` |
-| `go2edu_sensor_adapter` | C++ PointCloud2 → 360-ray `/scan` projection (body-box + height + outlier filter) & moving cluster tracker | `lidar_processor_node`, `dynamic_obstacle_tracker_node` |
-| `go2edu_state_adapter` | Single `odom -> base_footprint -> base` TF broadcaster, `/odom`, optional noise/drift model, localization error | `state_adapter_node` |
-| `go2edu_safety` | 50 Hz directional hysteresis slowdown/stop, 0.5 s sensor freshness watchdog, accel clamps, E-stop service | `safety_arbiter_node` |
-| `go2edu_sport_bridge` | Simulation router (`/cmd_vel_safe` → `/go2edu/cmd_vel_backend`) + disabled Unitree SDK2 hardware skeleton | `sport_bridge_node` |
-| `go2edu_mapping` | SLAM Toolbox async mapping, AMCL / SLAM Toolbox localization (single `map->odom`), strict map quality evaluator | `mapping.launch.py`, `localization.launch.py`, `map_quality_evaluator.py` |
-| `go2edu_navigation` | Nav2 configs (`smac2d`/`navfn` × `mppi_omni`/`mppi_diff`/`rpp`), continuous-motion BTs, velocity smoother, collision monitor | `navigation.launch.py`, `continuous_nav_bt.xml` |
-| `go2edu_bringup` | Unified system bringup (`sim`, `mapping`, `localization`, `navigation`) and live `/go2edu/health/system` monitor | `full_system.launch.py`, `system_monitor.py` |
-| `go2edu_benchmark` | Headless Gazebo benchmark runner (Scenarios A–E, 10-trial repeatability, A/B modes), OBB collision & metric suite | `run_scenario_benchmark.py`, `scenarios.yaml` |
+| `go2edu_description` | 自包含的 12 自由度 Go2 EDU xacro/URDF、网格模型、`ros2_control`（200 Hz 力矩控制）、L1 激光雷达、IMU 与 p3d 真值 | `go2_edu.urdf.xacro`、`display.launch.py` |
+| `go2edu_gazebo` | 5 个确定性 Gazebo Classic 世界（`world_01`–`world_05`）、动态障碍物脚本管理器、世界碰撞边界 | `gazebo.launch.py`、`dynamic_obstacle_manager.py` |
+| `go2edu_sim_control` | CHAMP 四足步态 / 关节 / 连杆配置，以及 50 Hz C++ S 曲线平滑运动适配 | `champ_controller.launch.py`、`go2edu_motion_adapter_node` |
+| `go2edu_sensor_adapter` | C++ 将 PointCloud2 投影为 360 线 `/scan`（机体盒 + 高度 + 离群点过滤），并跟踪移动点簇 | `lidar_processor_node`、`dynamic_obstacle_tracker_node` |
+| `go2edu_state_adapter` | 统一发布 `odom -> base_footprint -> base` TF 与 `/odom`，可选噪声 / 漂移模型与定位误差统计 | `state_adapter_node` |
+| `go2edu_safety` | 50 Hz 分方向滞回减速 / 急停、0.5 s 传感器新鲜度看门狗、加速度限幅与 E-stop 服务 | `safety_arbiter_node` |
+| `go2edu_sport_bridge` | 仿真速度路由（`/cmd_vel_safe` → `/go2edu/cmd_vel_backend`），以及默认关闭的 Unitree SDK2 实机通道骨架 | `sport_bridge_node` |
+| `go2edu_mapping` | SLAM Toolbox 异步建图、AMCL / SLAM Toolbox 定位（唯一 `map->odom`）、严格地图质量评估 | `mapping.launch.py`、`localization.launch.py`、`map_quality_evaluator.py` |
+| `go2edu_navigation` | Nav2 配置（`smac2d`/`navfn` × `mppi_omni`/`mppi_diff`/`rpp`）、连续运动行为树、速度平滑器与碰撞监控 | `navigation.launch.py`、`continuous_nav_bt.xml` |
+| `go2edu_bringup` | 统一启动入口（`sim`、`mapping`、`localization`、`navigation`）与实时 `/go2edu/health/system` 健康监控 | `full_system.launch.py`、`system_monitor.py` |
+| `go2edu_benchmark` | 无界面 Gazebo 基准测试（场景 A–E、10 次重复性、A/B 对比）、OBB 碰撞检测与指标套件 | `run_scenario_benchmark.py`、`scenarios.yaml` |
+
+**技术栈**：ROS 2 Humble · Gazebo Classic 11 · CHAMP · Nav2（Smac Planner / MPPI / RPP）· SLAM Toolbox · AMCL · Unitree SDK2（实机通道默认关闭）
 
 ---
 
-## Quick Start (WSL2 Ubuntu-22.04)
+## 二、目录结构
 
-All ROS 2 and Gazebo commands run inside `Ubuntu-22.04` (build/install artifacts live on native ext4 at `~/go2edu_ws_build/{build,install}`):
+```text
+go2edu_ws/                         # 仓库根目录
+├── src/                           # 11 个 ROS 2 功能包
+├── maps/                          # 5 套仿真建图结果（.yaml / .pgm / .data / .posegraph）
+├── scripts/                       # 环境检查、编译、启动、测试与实机脚本
+├── config/                        # 仿真 / 实机环境配置（env.sh、env_real.sh）
+├── docs/                          # 9 份技术文档
+├── logs/                          # 开发阶段日志（STAGE_LOG.md）
+├── README.md
+└── GO2_EDU_FINAL_ACCEPTANCE_REPORT.md
+```
+
+> `build/`、`install/`、`log/`、`results/` 等编译与运行产物已通过 `.gitignore` 排除；编译后会在原生 ext4 的 `~/go2edu_ws_build/{build,install}` 下生成。
+
+---
+
+## 三、快速开始（WSL2 Ubuntu-22.04）
 
 ```bash
-# 1. Verify dependencies and directory structure
+# 克隆仓库
+git clone https://github.com/ZENGSZ27/go2-edu-mapping-navigation.git
+cd go2-edu-mapping-navigation
+```
+
+所有 ROS 2 与 Gazebo 命令均在 `Ubuntu-22.04`（WSL2）中执行；编译产物放在原生 ext4 的 `~/go2edu_ws_build/{build,install}`，以避开 NTFS 9P 挂载在编译速度与软链接安装（`--symlink-install`）上的限制。
+
+```bash
+# 1. 检查依赖与目录结构
 bash scripts/setup.sh
 
-# 2. Build all packages (--symlink-install)
+# 2. 编译全部功能包（--symlink-install）
 bash scripts/build.sh
 
-# 3. Launch headless Gazebo simulation (default quadruped mode)
+# 3. 启动无界面 Gazebo 仿真（默认四足模式）
 bash scripts/start_simulation.sh --headless --world world_01_empty_room
 
-# 4. Launch SLAM Toolbox mapping with simulation
+# 4. 在仿真中启动 SLAM Toolbox 建图
 bash scripts/start_mapping.sh --with-sim --headless --world world_02_indoor_corridor
 
-# 5. Launch AMCL localization with a saved map
+# 5. 使用已保存地图启动 AMCL 定位
 bash scripts/start_localization.sh --with-sim --headless --mode amcl \
   --world world_03_static_obstacles --map maps/world_03_static_obstacles.yaml
 
-# 6. Launch full Nav2 navigation stack (default: smac2d + mppi_omni + amcl)
+# 6. 启动完整 Nav2 导航栈（默认：smac2d + mppi_omni + amcl）
 bash scripts/start_navigation.sh --with-sim --headless \
   --world world_03_static_obstacles --map maps/world_03_static_obstacles.yaml
 
-# 7. Run unit tests (colcon test + pytest) or full automated benchmark suite
+# 7. 运行单元测试（colcon test + pytest）或全量自动化基准测试
 bash scripts/run_all_tests.sh --unit-only
 bash scripts/run_all_tests.sh --scenarios A,B,C,D,E --trials 1
 
-# 8. Real Go2 EDU (Ethernet 192.168.123.x, CycloneDDS, use_sim_time:=false)
+# 8. 实机 Go2 EDU（以太网 192.168.123.x、CycloneDDS、use_sim_time:=false）
 bash scripts/start_real_mapping.sh
 bash scripts/save_real_map.sh go2_real_room
 bash scripts/start_real_navigation.sh maps/go2_real_room.yaml
@@ -62,15 +88,15 @@ bash scripts/real_estop.sh
 
 ---
 
-## Documentation Map
+## 四、文档导航
 
-- [ARCHITECTURE.md](docs/ARCHITECTURE.md) — System architecture, velocity chain, TF tree, topics, and safety isolation
-- [INSTALLATION.md](docs/INSTALLATION.md) — WSL2 Ubuntu-22.04 environment, overlay build layout, and troubleshooting
-- [SIMULATION_GUIDE.md](docs/SIMULATION_GUIDE.md) — Go2 EDU URDF/CHAMP model, 5 Gazebo worlds, and dynamic obstacle manager
-- [SLAM_GUIDE.md](docs/SLAM_GUIDE.md) — SLAM Toolbox mapping, AMCL vs SLAM Toolbox localization, and map quality metrics
-- [NAVIGATION_GUIDE.md](docs/NAVIGATION_GUIDE.md) — Nav2 planners (`smac2d`/`navfn`), controllers (`mppi_omni`/`mppi_diff`/`rpp`), and continuous BTs
-- [OBSTACLE_AVOIDANCE.md](docs/OBSTACLE_AVOIDANCE.md) — Static/narrow-passage & dynamic obstacle perception, tracking, and collision monitor
-- [MOTION_CONTROL.md](docs/MOTION_CONTROL.md) — CHAMP gait control, S-curve jerk limiting, turn-arc blending, and diagnostics
-- [PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md) — Quantitative 10-trial & A/B benchmark metrics (Scenarios A–E)
-- [HARDWARE_MIGRATION.md](docs/HARDWARE_MIGRATION.md) — Sim-to-real interface mapping for Unitree SDK2 / Go2 EDU physical deployment
-- [GO2_EDU_FINAL_ACCEPTANCE_REPORT.md](GO2_EDU_FINAL_ACCEPTANCE_REPORT.md) — Final acceptance assessment against Criteria A–N
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md)：系统架构、速度链路、TF 树、话题与安全隔离
+- [INSTALLATION.md](docs/INSTALLATION.md)：WSL2 Ubuntu-22.04 环境、overlay 编译布局与常见问题
+- [SIMULATION_GUIDE.md](docs/SIMULATION_GUIDE.md)：Go2 EDU 的 URDF/CHAMP 模型、5 个 Gazebo 世界与动态障碍物管理器
+- [SLAM_GUIDE.md](docs/SLAM_GUIDE.md)：SLAM Toolbox 建图、AMCL 与 SLAM Toolbox 定位对比、地图质量指标
+- [NAVIGATION_GUIDE.md](docs/NAVIGATION_GUIDE.md)：Nav2 规划器（`smac2d`/`navfn`）、控制器（`mppi_omni`/`mppi_diff`/`rpp`）与连续运动行为树
+- [OBSTACLE_AVOIDANCE.md](docs/OBSTACLE_AVOIDANCE.md)：静态 / 窄通道与动态障碍物感知、跟踪与碰撞监控
+- [MOTION_CONTROL.md](docs/MOTION_CONTROL.md)：CHAMP 步态控制、S 曲线冲击限制、转弯圆弧混合与诊断
+- [PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md)：场景 A–E 的 10 次重复与 A/B 定量基准指标
+- [HARDWARE_MIGRATION.md](docs/HARDWARE_MIGRATION.md)：Unitree SDK2 / Go2 EDU 实机部署的仿真到实机接口映射
+- [GO2_EDU_FINAL_ACCEPTANCE_REPORT.md](GO2_EDU_FINAL_ACCEPTANCE_REPORT.md)：依据验收准则 A–N 的最终验收评估
