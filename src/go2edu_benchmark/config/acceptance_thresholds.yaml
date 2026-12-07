@@ -1,0 +1,37 @@
+# Single traceable source of truth for Go2 EDU automated acceptance thresholds.
+thresholds:
+  # Stage 1 & Scenario E timing limits (wall monotonic receipt clock)
+  lidar_timeout_final_cmd_max_sec: 0.50
+  lidar_min_gap_to_confirm_fault_sec: 0.30
+  estop_final_cmd_max_sec: 0.15
+  estop_adapter_tick_max_sec: 0.025
+
+  # Command zeroed & body settled stability criteria (matching 2026-12-03 independent review)
+  cmd_zero_lin_eps_mps: 0.01
+  cmd_zero_ang_eps_rps: 0.01
+  cmd_zero_min_samples: 3
+  cmd_zero_hold_sec: 0.20
+
+  body_settled_lin_eps_mps: 0.03
+  body_settled_ang_eps_rps: 0.05
+  body_settled_min_samples: 3
+  body_settled_hold_sec: 0.20
+
+  # Geometric & dynamic collision criteria
+  max_collisions_required: 0
+  min_clearance_required_m: 0.0
+
+  # Scenario E localization anomaly & recovery verification
+  localization_anomaly_min_error_m: 1.0
+  localization_recovery_pos_tol_m: 0.35
+  localization_recovery_yaw_tol_rad: 0.25
+  localization_recovery_timeout_sec: 8.0
+  localization_recovery_hold_sec: 1.0
+
+  # Data completeness minimums
+  min_gt_samples: 20
+  min_scan_samples: 5
+  min_cmd_final_samples: 20
+  min_safety_samples: 5
+  min_est_samples: 5
+  min_dyn_obs_samples: 5

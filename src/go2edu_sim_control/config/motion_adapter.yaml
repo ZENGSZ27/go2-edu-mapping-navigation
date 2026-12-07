@@ -1,0 +1,55 @@
+go2edu_motion_adapter:
+  ros__parameters:
+    use_sim_time: true
+    input_topic: "/go2edu/cmd_vel_backend"
+    upstream_cmd_topic: "/cmd_vel_monitored"
+    output_topic: "/cmd_vel"
+    odom_topic: "/odom"
+    safety_status_topic: "/go2edu/safety/status"
+    diagnostics_topic: "/go2edu/motion/diagnostics"
+
+    control_rate_hz: 50.0
+    diagnostics_rate_hz: 10.0
+    cmd_timeout_sec: 0.40
+    hard_timeout_sec: 1.50
+    require_safety_status: true
+    safety_timeout_sec: 0.40
+    deadband_eps: 0.005
+
+    # Elliptic CHAMP velocity envelope bounds
+    vx_min: -0.25
+    vx_max: 0.42
+    vy_max: 0.20
+    wz_max: 0.75
+    rot_coupling_weight: 0.35
+
+    # Turn-arc speed blending (prevents stop-and-spin while curving)
+    turn_arc_min_linear_ratio: 0.35
+    turn_arc_gain: 1.2
+    turn_arc_floor_vx: 0.05
+
+    # Jerk-limited S-curve acceleration & feedforward parameters
+    max_accel_vx: 1.10
+    max_decel_vx: 1.60
+    max_jerk_vx: 6.00
+
+    max_accel_vy: 0.80
+    max_decel_vy: 1.20
+    max_jerk_vy: 4.50
+
+    max_accel_wz: 1.80
+    max_decel_wz: 2.40
+    max_jerk_wz: 10.00
+
+    accel_gain: 9.0
+    feedforward_gain: 0.75
+    velocity_snap_eps: 0.003
+    accel_snap_eps: 0.05
+
+    # Stage 7 non-safety pause & odom kinematics diagnostics
+    pause_moving_speed_mps: 0.05
+    pause_zero_cmd_eps: 0.01
+    pause_min_duration_sec: 0.25
+    active_nav_window_sec: 3.00
+    odom_kinematics_ema_alpha: 0.35
+    pipeline_latency_window_sec: 0.50

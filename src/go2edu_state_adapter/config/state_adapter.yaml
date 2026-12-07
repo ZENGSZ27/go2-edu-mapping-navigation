@@ -1,0 +1,19 @@
+state_adapter_node:
+  ros__parameters:
+    use_sim_time: true
+    ground_truth_topic: "/ground_truth/odom"
+    odom_topic: "/odom"
+    error_topic: "/go2edu/localization/error"
+    odom_frame: "odom"
+    footprint_frame: "base_footprint"
+    base_frame: "base"
+
+    zero_origin_at_start: true
+    odom_noise_enabled: false
+    noise_pos_std_m: 0.015
+    noise_yaw_std_rad: 0.010
+    noise_vel_std: 0.015
+    drift_vx_bias_mps: 0.005
+    drift_wz_bias_rps: 0.003
+    noise_seed: 42
+    error_publish_rate_hz: 10.0

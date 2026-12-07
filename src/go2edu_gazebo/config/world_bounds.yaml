@@ -1,0 +1,105 @@
+# Static obstacle and wall bounding boxes (world frame, meters) for collision ground-truth checks.
+# Boxes: {name, type: box, cx, cy, sx, sy, yaw}
+# Cylinders: {name, type: cylinder, cx, cy, radius}
+
+worlds:
+  world_01_empty_room.world:
+    bounds:
+      xmin: -6.0
+      xmax: 6.0
+      ymin: -5.0
+      ymax: 5.0
+    static_obstacles:
+      - {name: wall_north, type: box, cx: 0.0, cy: 5.1, sx: 12.4, sy: 0.2, yaw: 0.0}
+      - {name: wall_south, type: box, cx: 0.0, cy: -5.1, sx: 12.4, sy: 0.2, yaw: 0.0}
+      - {name: wall_east, type: box, cx: 6.1, cy: 0.0, sx: 0.2, sy: 10.4, yaw: 0.0}
+      - {name: wall_west, type: box, cx: -6.1, cy: 0.0, sx: 0.2, sy: 10.4, yaw: 0.0}
+      - {name: pillar_ne, type: cylinder, cx: 4.5, cy: 3.5, radius: 0.35}
+      - {name: pillar_nw, type: cylinder, cx: -4.5, cy: 3.5, radius: 0.35}
+      - {name: pillar_se, type: cylinder, cx: 4.5, cy: -3.5, radius: 0.35}
+      - {name: pillar_sw, type: cylinder, cx: -4.5, cy: -3.5, radius: 0.35}
+
+  world_02_indoor_corridor.world:
+    bounds:
+      xmin: -8.0
+      xmax: 8.0
+      ymin: -6.0
+      ymax: 6.0
+    static_obstacles:
+      - {name: wall_north, type: box, cx: 0.0, cy: 6.1, sx: 16.4, sy: 0.2, yaw: 0.0}
+      - {name: wall_south, type: box, cx: 0.0, cy: -6.1, sx: 16.4, sy: 0.2, yaw: 0.0}
+      - {name: wall_east, type: box, cx: 8.1, cy: 0.0, sx: 0.2, sy: 12.4, yaw: 0.0}
+      - {name: wall_west, type: box, cx: -8.1, cy: 0.0, sx: 0.2, sy: 12.4, yaw: 0.0}
+      - {name: nw_wall_left, type: box, cx: -6.4, cy: 1.6, sx: 3.2, sy: 0.2, yaw: 0.0}
+      - {name: nw_wall_right, type: box, cx: -1.5, cy: 1.6, sx: 3.0, sy: 0.2, yaw: 0.0}
+      - {name: ne_wall_left, type: box, cx: 1.5, cy: 1.6, sx: 3.0, sy: 0.2, yaw: 0.0}
+      - {name: ne_wall_right, type: box, cx: 6.4, cy: 1.6, sx: 3.2, sy: 0.2, yaw: 0.0}
+      - {name: north_div_bot, type: box, cx: 0.0, cy: 2.3, sx: 0.2, sy: 1.4, yaw: 0.0}
+      - {name: north_div_top, type: box, cx: 0.0, cy: 5.4, sx: 0.2, sy: 1.2, yaw: 0.0}
+      - {name: sw_wall_left, type: box, cx: -6.4, cy: -1.6, sx: 3.2, sy: 0.2, yaw: 0.0}
+      - {name: sw_wall_right, type: box, cx: -1.5, cy: -1.6, sx: 3.0, sy: 0.2, yaw: 0.0}
+      - {name: se_wall_left, type: box, cx: 1.5, cy: -1.6, sx: 3.0, sy: 0.2, yaw: 0.0}
+      - {name: se_wall_right, type: box, cx: 6.4, cy: -1.6, sx: 3.2, sy: 0.2, yaw: 0.0}
+      - {name: south_div_top, type: box, cx: 0.0, cy: -2.3, sx: 0.2, sy: 1.4, yaw: 0.0}
+      - {name: south_div_bot, type: box, cx: 0.0, cy: -5.4, sx: 0.2, sy: 1.2, yaw: 0.0}
+      - {name: corridor_pillar_w, type: cylinder, cx: -6.5, cy: 0.0, radius: 0.30}
+      - {name: corridor_pillar_e, type: cylinder, cx: 6.5, cy: 0.0, radius: 0.30}
+
+  world_03_static_obstacles.world:
+    bounds:
+      xmin: -7.0
+      xmax: 7.0
+      ymin: -5.0
+      ymax: 5.0
+    static_obstacles:
+      - {name: wall_north, type: box, cx: 0.0, cy: 5.1, sx: 14.4, sy: 0.2, yaw: 0.0}
+      - {name: wall_south, type: box, cx: 0.0, cy: -5.1, sx: 14.4, sy: 0.2, yaw: 0.0}
+      - {name: wall_east, type: box, cx: 7.1, cy: 0.0, sx: 0.2, sy: 10.4, yaw: 0.0}
+      - {name: wall_west, type: box, cx: -7.1, cy: 0.0, sx: 0.2, sy: 10.4, yaw: 0.0}
+      - {name: partition_1, type: box, cx: -2.5, cy: 2.2, sx: 3.0, sy: 0.2, yaw: 0.0}
+      - {name: partition_2, type: box, cx: 2.8, cy: -2.2, sx: 3.2, sy: 0.2, yaw: 0.0}
+      - {name: crate_1, type: box, cx: 2.2, cy: 1.8, sx: 0.9, sy: 0.9, yaw: 0.0}
+      - {name: crate_2, type: box, cx: -3.5, cy: -2.0, sx: 1.2, sy: 0.8, yaw: 0.3}
+      - {name: crate_3, type: box, cx: 4.8, cy: 0.5, sx: 0.8, sy: 1.2, yaw: 0.0}
+      - {name: table_1, type: box, cx: -2.5, cy: -0.2, sx: 1.4, sy: 0.8, yaw: 0.0}
+      - {name: table_2, type: box, cx: 3.8, cy: 2.8, sx: 1.2, sy: 0.8, yaw: 0.0}
+      - {name: chair_1, type: box, cx: -1.6, cy: -0.9, sx: 0.5, sy: 0.5, yaw: 0.0}
+      - {name: chair_2, type: box, cx: 3.0, cy: 2.2, sx: 0.5, sy: 0.5, yaw: 0.0}
+      - {name: cylinder_1, type: cylinder, cx: -5.0, cy: 3.2, radius: 0.35}
+      - {name: cylinder_2, type: cylinder, cx: 0.2, cy: -3.3, radius: 0.40}
+
+  world_04_narrow_passage.world:
+    bounds:
+      xmin: -7.0
+      xmax: 7.0
+      ymin: -5.0
+      ymax: 5.0
+    static_obstacles:
+      - {name: wall_north, type: box, cx: 0.0, cy: 5.1, sx: 14.4, sy: 0.2, yaw: 0.0}
+      - {name: wall_south, type: box, cx: 0.0, cy: -5.1, sx: 14.4, sy: 0.2, yaw: 0.0}
+      - {name: wall_east, type: box, cx: 7.1, cy: 0.0, sx: 0.2, sy: 10.4, yaw: 0.0}
+      - {name: wall_west, type: box, cx: -7.1, cy: 0.0, sx: 0.2, sy: 10.4, yaw: 0.0}
+      - {name: gate_1_north, type: box, cx: 2.0, cy: 2.75, sx: 0.25, sy: 4.5, yaw: 0.0}
+      - {name: gate_1_south, type: box, cx: 2.0, cy: -2.75, sx: 0.25, sy: 4.5, yaw: 0.0}
+      - {name: gate_2_north, type: box, cx: 4.5, cy: 3.4625, sx: 0.25, sy: 3.075, yaw: 0.0}
+      - {name: gate_2_south, type: box, cx: 4.5, cy: -1.9625, sx: 0.25, sy: 6.075, yaw: 0.0}
+      - {name: chicane_west_north, type: box, cx: -2.5, cy: 1.75, sx: 0.25, sy: 6.5, yaw: 0.0}
+      - {name: chicane_west_south, type: box, cx: -2.5, cy: -3.75, sx: 0.25, sy: 2.5, yaw: 0.0}
+      - {name: guide_pillar_1, type: cylinder, cx: -4.8, cy: 1.2, radius: 0.30}
+      - {name: guide_pillar_2, type: cylinder, cx: -4.8, cy: -1.8, radius: 0.30}
+
+  world_05_dynamic_obstacles.world:
+    bounds:
+      xmin: -7.0
+      xmax: 7.0
+      ymin: -5.0
+      ymax: 5.0
+    static_obstacles:
+      - {name: wall_north, type: box, cx: 0.0, cy: 5.1, sx: 14.4, sy: 0.2, yaw: 0.0}
+      - {name: wall_south, type: box, cx: 0.0, cy: -5.1, sx: 14.4, sy: 0.2, yaw: 0.0}
+      - {name: wall_east, type: box, cx: 7.1, cy: 0.0, sx: 0.2, sy: 10.4, yaw: 0.0}
+      - {name: wall_west, type: box, cx: -7.1, cy: 0.0, sx: 0.2, sy: 10.4, yaw: 0.0}
+      - {name: pillar_nw, type: cylinder, cx: -4.8, cy: 3.2, radius: 0.35}
+      - {name: pillar_ne, type: cylinder, cx: 4.8, cy: 3.2, radius: 0.35}
+      - {name: pillar_sw, type: cylinder, cx: -4.8, cy: -3.2, radius: 0.35}
+      - {name: pillar_se, type: cylinder, cx: 4.8, cy: -3.2, radius: 0.35}

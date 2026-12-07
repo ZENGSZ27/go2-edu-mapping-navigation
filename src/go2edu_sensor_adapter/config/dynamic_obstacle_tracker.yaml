@@ -1,0 +1,38 @@
+dynamic_obstacle_tracker_node:
+  ros__parameters:
+    use_sim_time: true
+    cloud_topic: "/go2edu/lidar/points"
+    markers_topic: "/go2edu/obstacles/dynamic"
+    info_topic: "/go2edu/obstacles/dynamic_info"
+    predicted_cloud_topic: "/go2edu/obstacles/tracker_predicted_cloud"
+    body_frame: "base_footprint"
+    tracking_frame: "odom"
+    use_tracking_frame_tf: true
+    tf_timeout_sec: 0.08
+
+    # Body box & height slice in base_footprint
+    body_box_half_x: 0.38
+    body_box_half_y: 0.22
+    z_min: 0.12
+    z_max: 0.90
+    range_min: 0.15
+    range_max: 10.0
+
+    # Clustering parameters
+    voxel_size_m: 0.08
+    cluster_tolerance_m: 0.35
+    min_cluster_points: 3
+    max_cluster_points: 200
+    max_cluster_extent_m: 0.95
+
+    # Multi-frame tracking parameters
+    track_assoc_dist_m: 0.75
+    track_timeout_sec: 0.50
+    velocity_ema_alpha: 0.48
+    min_track_hits: 3
+    min_moving_speed_mps: 0.21
+    max_obstacle_speed_mps: 3.00
+    marker_lifetime_sec: 0.30
+    prediction_horizon_sec: 1.40
+    prediction_steps: 4
+    prediction_z_m: 0.40

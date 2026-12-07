@@ -1,0 +1,32 @@
+lidar_processor_node:
+  ros__parameters:
+    use_sim_time: true
+    cloud_topic: "/go2edu/lidar/points"
+    scan_topic: "/scan"
+    imu_topic: "/imu/data"
+    odom_topic: "/odom"
+    health_topic: "/go2edu/health/sensors"
+    target_frame: "base_footprint"
+
+    tf_timeout_sec: 0.08
+    health_rate_hz: 10.0
+    sensor_fresh_timeout_sec: 0.50
+
+    # Body box rejection in base_footprint frame
+    body_box_half_x: 0.42
+    body_box_half_y: 0.26
+
+    # Height slice in base_footprint frame
+    z_min: 0.12
+    z_max: 0.90
+
+    # LaserScan projection parameters
+    num_rays: 360
+    range_min: 0.15
+    range_max: 15.0
+    scan_time_sec: 0.10
+
+    # Spatial outlier rejection
+    outlier_filter_enabled: true
+    outlier_radius_m: 0.18
+    outlier_min_neighbors: 1

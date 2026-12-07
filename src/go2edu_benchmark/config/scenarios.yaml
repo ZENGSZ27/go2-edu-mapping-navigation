@@ -1,0 +1,117 @@
+# Benchmark scenario definitions for Go2 EDU (Scenarios A-E).
+# Waypoints are verified collision-free against go2edu_gazebo/config/world_bounds.yaml.
+# All runs spawn at (0.0, 0.0, 0.28, yaw=0.0) so AMCL/SLAM Toolbox map origin aligns cleanly.
+
+defaults:
+  sim_mode: quadruped
+  planner: smac2d
+  controller: mppi_omni
+  localization_mode: amcl
+  pipeline: optimized
+  goal_timeout_sec: 90.0
+  startup_wait_sec: 16.0
+
+scenarios:
+  A:
+    name: empty_room_continuous_motion
+    description: "Scenario A (world_01): forward motion, turns, and multi-goal continuous navigation."
+    world: world_01_empty_room
+    map_yaml: world_01_empty_room.yaml
+    posegraph: world_01_empty_room.posegraph
+    dynamic_obstacles: false
+    spawn: {x: 0.0, y: 0.0, z: 0.28, yaw: 0.0}
+    mode: multi_goal_continuous
+    goal_timeout_sec: 110.0
+    goals:
+      - {name: A1_forward, x: 2.2, y: 0.0, yaw: 0.0}
+      - {name: A2_turn_left, x: 2.2, y: 2.2, yaw: 1.57}
+      - {name: A3_cross_back, x: -1.8, y: 2.0, yaw: -1.57}
+      - {name: A4_southwest, x: -1.6, y: -1.6, yaw: -1.57}
+
+  B:
+    name: static_obstacles_and_narrow_passage
+    description: "Scenario B (world_03 & world_04): static obstacle replanning and 1.0m/0.85m narrow passage traversal."
+    world: world_04_narrow_passage
+    map_yaml: world_04_narrow_passage.yaml
+    posegraph: world_04_narrow_passage.posegraph
+    dynamic_obstacles: false
+    spawn: {x: 0.0, y: 0.0, z: 0.28, yaw: 0.0}
+    mode: sequential_goals
+    goal_timeout_sec: 120.0
+    goals:
+      - {name: B_gate1_100cm, x: 3.2, y: 0.0, yaw: 0.45}
+      - {name: B_gate2_85cm, x: 5.6, y: 1.5, yaw: 0.0}
+    sub_runs:
+      static_obstacles:
+        world: world_03_static_obstacles
+        map_yaml: world_03_static_obstacles.yaml
+        posegraph: world_03_static_obstacles.posegraph
+        spawn: {x: 0.0, y: 0.0, z: 0.28, yaw: 0.0}
+        goals:
+          - {name: B1_slalom_ne, x: 1.3, y: 0.5, yaw: 0.0}
+          - {name: B2_slalom_e, x: 3.4, y: -0.7, yaw: -0.8}
+          - {name: B3_slalom_s, x: 1.4, y: -3.4, yaw: 3.14}
+          - {name: B4_return, x: -0.4, y: 0.4, yaw: 1.57}
+      narrow_passage:
+        world: world_04_narrow_passage
+        map_yaml: world_04_narrow_passage.yaml
+        posegraph: world_04_narrow_passage.posegraph
+        spawn: {x: 0.0, y: 0.0, z: 0.28, yaw: 0.0}
+        goals:
+          - {name: B_gate1_100cm, x: 3.2, y: 0.0, yaw: 0.45}
+          - {name: B_gate2_85cm, x: 5.6, y: 1.5, yaw: 0.0}
+
+  C:
+    name: dynamic_obstacle_avoidance
+    description: "Scenario C (world_05): lateral, longitudinal, crossing dynamic obstacles and sudden intrusion."
+    world: world_05_dynamic_obstacles
+    map_yaml: world_05_dynamic_obstacles.yaml
+    posegraph: world_05_dynamic_obstacles.posegraph
+    dynamic_obstacles: true
+    spawn: {x: 0.0, y: 0.0, z: 0.28, yaw: 0.0}
+    mode: dynamic_avoidance
+    goal_timeout_sec: 120.0
+    goals:
+      - {name: C1_cross_east, x: 4.2, y: 0.0, yaw: -0.6}
+      - {name: C2_longitudinal_corridor, x: 3.5, y: -1.8, yaw: 3.14}
+      - {name: C3_return_west, x: -2.4, y: 0.0, yaw: 0.0}
+    sudden_intrusion:
+      enabled: true
+      entity_name: dyn_obs_lateral
+      trigger_x_min: 1.0
+      intrusion_distance_m: 1.35
+
+  D:
+    name: indoor_corridor_preemption
+    description: "Scenario D (world_02): multi-goal indoor corridor navigation with mid-run dynamic goal preemption."
+    world: world_02_indoor_corridor
+    map_yaml: world_02_indoor_corridor.yaml
+    posegraph: world_02_indoor_corridor.posegraph
+    dynamic_obstacles: false
+    spawn: {x: 0.0, y: 0.0, z: 0.28, yaw: 0.0}
+    mode: goal_preemption
+    goal_timeout_sec: 120.0
+    goals:
+      - {name: D1_initial_east, x: 5.2, y: 0.0, yaw: 0.0}
+      - {name: D2_preempt_north_doorway, x: 3.9, y: 3.4, yaw: 3.14}
+      - {name: D3_north_divider, x: -1.8, y: 3.5, yaw: -1.57}
+    preempt_after_dist_m: 1.35
+
+  E:
+    name: fault_injection_and_recovery
+    description: "Scenario E (world_01): lidar timeout <=0.5s safe stop, localization anomaly, and E-stop/recovery."
+    world: world_01_empty_room
+    map_yaml: world_01_empty_room.yaml
+    posegraph: world_01_empty_room.posegraph
+    dynamic_obstacles: false
+    spawn: {x: 0.0, y: 0.0, z: 0.28, yaw: 0.0}
+    mode: fault_injection
+    goal_timeout_sec: 60.0
+    goals:
+      - {name: E1_drive_target, x: 3.0, y: 0.0, yaw: 0.0}
+    faults:
+      # Traceable threshold aligned with acceptance_thresholds.yaml (<= 0.50 s from last valid scan)
+      lidar_timeout_limit_sec: 0.50
+      estop_stop_limit_sec: 0.15
+      loc_anomaly_dx_m: 3.5
+      loc_anomaly_dy_m: 2.5

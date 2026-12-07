@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>go2edu_bringup</name>
+  <version>1.0.0</version>
+  <description>
+    Unified simulation, mapping, localization, navigation, full-system bringup, and system health monitor for Go2 EDU.
+  </description>
+  <maintainer email="dev@go2edu.local">Go2 EDU Team</maintainer>
+  <license>BSD</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>go2edu_description</exec_depend>
+  <exec_depend>go2edu_gazebo</exec_depend>
+  <exec_depend>go2edu_sim_control</exec_depend>
+  <exec_depend>go2edu_sensor_adapter</exec_depend>
+  <exec_depend>go2edu_state_adapter</exec_depend>
+  <exec_depend>go2edu_safety</exec_depend>
+  <exec_depend>go2edu_sport_bridge</exec_depend>
+  <exec_depend>go2edu_mapping</exec_depend>
+  <exec_depend>go2edu_navigation</exec_depend>
+
+  <test_depend>ament_cmake_pytest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

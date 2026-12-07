@@ -1,0 +1,55 @@
+safety_arbiter_node:
+  ros__parameters:
+    use_sim_time: true
+    input_topic: "/cmd_vel_monitored"
+    fallback_input_topic: "/cmd_vel_nav"
+    enable_fallback_input: true
+    latch_primary_once_seen: true
+    scan_topic: "/scan"
+    output_topic: "/cmd_vel_safe"
+    status_topic: "/go2edu/safety/status"
+    estop_service: "/go2edu/safety/estop"
+    release_estop_service: "/go2edu/safety/release_estop"
+
+    control_rate_hz: 50.0
+    status_rate_hz: 20.0
+    cmd_timeout_sec: 0.50
+    fallback_switch_timeout_sec: 0.60
+
+    require_sensor_freshness: true
+    sensor_timeout_sec: 0.36
+    scan_noise_floor_m: 0.14
+
+    # Directional cone & hysteresis distances (tuned for 0.85m narrow passages & MPPI arc clearance)
+    front_cone_half_deg: 17.0
+    rear_cone_half_deg: 25.0
+    side_cone_half_deg: 25.0
+
+    stop_distance_m: 0.42
+    stop_release_distance_m: 0.48
+    slowdown_distance_m: 0.62
+    slowdown_release_distance_m: 0.68
+    omni_stop_distance_m: 0.22
+    min_slowdown_scale: 0.45
+    deadband_eps: 0.005
+
+    # Velocity & acceleration clamps
+    vx_min: -0.25
+    vx_max: 0.42
+    vy_max: 0.20
+    wz_max: 0.75
+    max_accel_vx: 1.50
+    max_accel_vy: 1.20
+    max_accel_wz: 2.50
+
+    # Predictive dynamic obstacle evasion using /go2edu/obstacles/dynamic_info
+    dynamic_evasion_enabled: true
+    dynamic_info_topic: "/go2edu/obstacles/dynamic_info"
+    odom_topic: "/odom"
+    dynamic_obs_timeout_sec: 0.50
+    evade_horizon_sec: 1.50
+    evade_trigger_range_m: 1.85
+    evade_margin_m: 0.52
+    evade_min_obs_speed_mps: 0.22
+    evade_vx_speed_mps: 0.26
+    evade_vy_speed_mps: 0.20

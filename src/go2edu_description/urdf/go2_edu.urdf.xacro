@@ -1,0 +1,188 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="go2_edu">
+  <xacro:arg name="sim_mode" default="quadruped"/>
+  <xacro:property name="sim_mode" value="$(arg sim_mode)"/>
+
+  <xacro:include filename="$(find go2edu_description)/urdf/go2_edu_body.urdf.xacro"/>
+
+  <!-- Preserve fixed spherical foot links in Gazebo SDF -->
+  <xacro:property name="foot_mu" value="${0.01 if sim_mode == 'kinematic' else 1.0}"/>
+  <xacro:macro name="foot_contact" params="leg">
+    <gazebo reference="${leg}_foot_joint">
+      <preserveFixedJoint>true</preserveFixedJoint>
+    </gazebo>
+    <gazebo reference="${leg}_foot">
+      <mu1>${foot_mu}</mu1>
+      <mu2>${foot_mu}</mu2>
+    </gazebo>
+  </xacro:macro>
+  <xacro:foot_contact leg="FL"/>
+  <xacro:foot_contact leg="FR"/>
+  <xacro:foot_contact leg="RL"/>
+  <xacro:foot_contact leg="RR"/>
+
+  <!-- IMU sensor on link imu -> /imu/data (100 Hz) -->
+  <gazebo reference="imu">
+    <sensor name="imu_sensor" type="imu">
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <imu>
+        <angular_velocity>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>2e-4</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>2e-4</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>2e-4</stddev></noise></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>1.7e-2</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>1.7e-2</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>1.7e-2</stddev></noise></z>
+        </linear_acceleration>
+      </imu>
+      <plugin name="imu_plugin" filename="libgazebo_ros_imu_sensor.so">
+        <ros>
+          <namespace>/imu</namespace>
+          <remapping>~/out:=data</remapping>
+        </ros>
+        <frame_name>imu</frame_name>
+        <initial_orientation_as_reference>false</initial_orientation_as_reference>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- Unitree L1 LiDAR on link lidar (180-deg roll from CAD radar frame) -> /go2edu/lidar/points -->
+  <link name="lidar"/>
+  <joint name="lidar_joint" type="fixed">
+    <parent link="radar"/>
+    <child link="lidar"/>
+    <origin rpy="${pi} 0 0" xyz="0 0 0"/>
+  </joint>
+  <gazebo reference="lidar">
+    <sensor name="unitree_lidar_l1" type="ray">
+      <pose>0 0 0 0 0 0</pose>
+      <visualize>false</visualize>
+      <update_rate>10</update_rate>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159265</min_angle>
+            <max_angle>3.14159265</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>8</samples>
+            <resolution>1</resolution>
+            <min_angle>-0.523599</min_angle>
+            <max_angle>0.523599</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>0.15</min>
+          <max>15.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.01</stddev>
+        </noise>
+      </ray>
+      <plugin name="gazebo_ros_ray_sensor" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <namespace>/go2edu/lidar</namespace>
+          <remapping>~/out:=points</remapping>
+        </ros>
+        <output_type>sensor_msgs/PointCloud2</output_type>
+        <frame_name>lidar</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- Quadruped physics mode: 12-DOF gazebo_ros2_control effort interfaces -->
+  <xacro:if value="${sim_mode == 'quadruped'}">
+    <ros2_control name="gazebo_ros2_control" type="system">
+      <hardware>
+        <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+      </hardware>
+
+      <xacro:macro name="joint_ros2_control" params="prefix">
+        <joint name="${prefix}_hip_joint">
+          <command_interface name="effort">
+            <param name="min">-23.7</param>
+            <param name="max">23.7</param>
+          </command_interface>
+          <state_interface name="position">
+            <param name="initial_value">0.0</param>
+          </state_interface>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
+        </joint>
+
+        <joint name="${prefix}_thigh_joint">
+          <command_interface name="effort">
+            <param name="min">-23.7</param>
+            <param name="max">23.7</param>
+          </command_interface>
+          <state_interface name="position">
+            <param name="initial_value">1.0143535137176514</param>
+          </state_interface>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
+        </joint>
+
+        <joint name="${prefix}_calf_joint">
+          <command_interface name="effort">
+            <param name="min">-45.43</param>
+            <param name="max">45.43</param>
+          </command_interface>
+          <state_interface name="position">
+            <param name="initial_value">-2.0287070274353027</param>
+          </state_interface>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
+        </joint>
+      </xacro:macro>
+
+      <xacro:joint_ros2_control prefix="FL"/>
+      <xacro:joint_ros2_control prefix="FR"/>
+      <xacro:joint_ros2_control prefix="RL"/>
+      <xacro:joint_ros2_control prefix="RR"/>
+    </ros2_control>
+
+    <gazebo>
+      <plugin filename="libgazebo_ros2_control.so" name="gazebo_ros2_control">
+        <parameters>$(find go2edu_description)/config/joint_controller.yaml</parameters>
+      </plugin>
+    </gazebo>
+  </xacro:if>
+
+  <!-- Kinematic fallback mode: optional planar_move plugin on base -->
+  <xacro:if value="${sim_mode == 'kinematic'}">
+    <gazebo>
+      <plugin name="go2_edu_planar_move" filename="libgazebo_ros_planar_move.so">
+        <ros>
+          <remapping>cmd_vel:=/cmd_vel</remapping>
+        </ros>
+        <update_rate>100</update_rate>
+        <publish_rate>50</publish_rate>
+        <publish_odom>false</publish_odom>
+        <publish_odom_tf>false</publish_odom_tf>
+        <odometry_frame>odom</odometry_frame>
+        <robot_base_frame>base</robot_base_frame>
+      </plugin>
+    </gazebo>
+  </xacro:if>
+
+  <!-- Ground-truth body pose (base -> world) on /ground_truth/odom at 50 Hz -->
+  <gazebo>
+    <plugin name="go2_edu_p3d_odom" filename="libgazebo_ros_p3d.so">
+      <ros>
+        <remapping>odom:=/ground_truth/odom</remapping>
+      </ros>
+      <body_name>base</body_name>
+      <frame_name>world</frame_name>
+      <update_rate>50.0</update_rate>
+      <gaussian_noise>0.0</gaussian_noise>
+    </plugin>
+  </gazebo>
+</robot>

@@ -1,0 +1,20 @@
+sport_bridge_node:
+  ros__parameters:
+    use_sim_time: false
+    backend: "hardware"
+    allow_hardware_tx: true
+    input_topic: "/cmd_vel"
+    sport_request_topic: "/api/sport/request"
+    safety_status_topic: "/go2edu/safety/status"
+    status_topic: "/go2edu/sport_bridge/status"
+
+    status_rate_hz: 5.0
+    control_rate_hz: 20.0
+    cmd_timeout_sec: 0.50
+    deadband: 0.01
+
+    # Conservative physical hardware velocity bounds
+    vx_min: -0.20
+    vx_max: 0.30
+    vy_max: 0.15
+    wz_max: 0.50
